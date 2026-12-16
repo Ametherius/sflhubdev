@@ -8,20 +8,16 @@ export default async function Schedule() {
   const data = await fetchSchedulePageData(supabase);
   const trailers = await getData("fleet/trailers");
 
-  const allTrailers = [
-    ...new Map(
-      (trailers?.data ?? []).map((trailer) => {
-        const name = String(trailer.name ?? "").replace(/ (Lead|Pup)$/i, "");
-        return [name, { ...trailer, name }];
-      }),
-    ).values(),
-  ];
+  const allTrailers = trailers.data;
 
-  const fleetTrailers = allTrailers.filter((trailer) =>
-    /^(CL|H|T)/i.test(trailer.name),
-  );
+  const trailerNumbers = allTrailers
+    .filter((t) => {
+      const num = String(t.name ?? "").split(" ")[0];
+      return num.startsWith("CL") || num.startsWith("H") || num.startsWith("T");
+    })
+    .map((t) => t.name.split(" ")[0]);
 
-  console.log(fleetTrailers);
+  const fleetTrailers = [...new Set(trailerNumbers)];
 
   return (
     <ScheduleClient

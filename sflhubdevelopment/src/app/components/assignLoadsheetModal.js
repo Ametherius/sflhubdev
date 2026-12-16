@@ -265,7 +265,11 @@ export default function AssignLoadsheetModal({
       list = assignableUnits.filter(
         (u) =>
           assignableUnitRowKey(u) === sourceKey ||
-          driverDivisionMatchesLoadCategory(calc.loadCategory, u.division),
+          driverDivisionMatchesLoadCategory(
+            calc.loadCategory,
+            u.division,
+            u.division2,
+          ),
       );
     }
     if (!sourceKey) return list;

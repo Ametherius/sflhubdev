@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePostgresRealtime } from "./usePostgresRealtime";
 
 const ASSIGN_SELECT =
-  "id, driverid, unitid, driver: driverid (id, name, phone, user, pass, pin, division), unit: unitid (id, unit, petro, petroPIN, ufa, ufaPIN)";
+  "id, driverid, unitid, trailer, division, division2, driver: driverid (id, name, phone, user, pass, pin), unit: unitid (id, unit, petro, petroPIN, ufa, ufaPIN)";
 
 export function useAssigned(initialAssigned) {
   const [assignedUnits, setAssignedUnits] = useState(initialAssigned ?? []);

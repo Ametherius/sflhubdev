@@ -43,6 +43,7 @@ import {
   parseISODateLocal,
   resolveDefaultScheduleWeekId,
   weekAcceptsNewAssignments,
+  weekDayLabels,
   weekIsComplete,
 } from "@/lib/weekDates";
 import { assignDriverUnitToWeeks } from "@/lib/scheduleWeekAssign";
@@ -53,11 +54,59 @@ import {
   changeUnitConfirmOptions,
 } from "@/lib/confirmEdit";
 import { usePermissions } from "@/context/permissionsContext";
-import { useMotiveWeekMiles } from "@/hooks/useMotiveWeekMiles";
+import { useSamsaraWeekMiles } from "@/hooks/useSamsaraWeekMiles";
 import { compareAssignedRows } from "@/lib/divisionSort";
 import DriversPanel from "./driversPanel";
 import UnitsPanel from "./unitsPanel";
 import RestoreDeletedModal from "./restoreDeletedModal";
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function loadHasScheduleData(load) {
+  return [
+    load?.load_number,
+    load?.origin,
+    load?.end_user,
+    load?.mt,
+    load?.rate,
+    load?.fsc,
+    load?.load_total,
+    load?.load_note,
+    load?.kms,
+  ].some((value) => String(value ?? "").trim() !== "");
+}
+
+function exportSlotLabel(slot, index) {
+  const name = String(slot?.name ?? slot?.label ?? "").trim();
+  if (name) return name;
+  return String(index + 1);
+}
+
+function exportLoadCell(load) {
+  if (!load || !loadHasScheduleData(load)) return "";
+  const number = String(load.load_number ?? "").trim();
+  const route = [load.origin, load.end_user]
+    .map((part) => String(part ?? "").trim())
+    .filter(Boolean)
+    .join(" → ");
+  return [number, route].filter(Boolean).join("\n");
+}
+
+function weekExportSlots(loadSlots) {
+  const sorted = [...(loadSlots ?? [])].sort((a, b) => {
+    const order = (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+    if (order !== 0) return order;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  const slots = [];
+  for (let i = 0; i < 3; i++) {
+    slots.push(sorted[i] ?? { id: null, sort_order: i + 1, name: null });
+  }
+  return slots;
+}
 
 export default function ScheduleClient({
   weeks: initialWeeks = [],
@@ -125,6 +174,7 @@ export default function ScheduleClient({
   const [editLoadsheetId, setEditLoadsheetId] = useState(null);
   const [copyingLoadsheetId, setCopyingLoadsheetId] = useState(null);
   const [sortScheduleBy, setSortScheduleBy] = useState("");
+  const [printingWeek, setPrintingWeek] = useState(false);
 
   async function handleDeleteLoadsheet(sheet) {
     if (!sheet?.id) return;
@@ -188,9 +238,75 @@ export default function ScheduleClient({
       exclusions: initialExclusions,
     },
   );
-  const motiveMilesByUnit = useMotiveWeekMiles(
+  const weekMilesByUnit = useSamsaraWeekMiles(
     selectedWeek?.week_start_date ?? null,
   );
+
+  useEffect(() => {
+    if (!printingWeek) return;
+    const done = () => setPrintingWeek(false);
+    window.addEventListener("afterprint", done);
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => window.print());
+    });
+    return () => {
+      window.removeEventListener("afterprint", done);
+      cancelAnimationFrame(frame);
+    };
+  }, [printingWeek]);
+
+  function exportWeekCsv() {
+    const weekStart = String(selectedWeek?.week_start_date ?? "").slice(0, 10);
+    const days = weekStart ? weekDayLabels(weekStart) : [];
+    const slots = weekExportSlots(loadSlots);
+    const header = [
+      "Driver",
+      "Unit",
+      "Slot",
+      ...days.map((day) => day.columnTitle),
+    ];
+    const lines = [header.map(csvCell).join(",")];
+
+    for (const row of weekDisplayRows ?? []) {
+      const byDaySlot = new Map();
+      for (const load of loads ?? []) {
+        if (!loadBelongsToAssignment(load, row)) continue;
+        const slotId = load.load_slot_id ?? load.load_slots?.id;
+        const day = String(load.load_date ?? "").slice(0, 10);
+        if (!slotId || !day) continue;
+        byDaySlot.set(`${day}-${String(slotId)}`, load);
+      }
+
+      slots.forEach((slot, index) => {
+        lines.push(
+          [
+            row?.driver?.name,
+            row?.unit?.unit,
+            exportSlotLabel(slot, index),
+            ...days.map((day) =>
+              slot?.id == null
+                ? ""
+                : exportLoadCell(
+                    byDaySlot.get(`${day.iso}-${String(slot.id)}`),
+                  ),
+            ),
+          ]
+            .map(csvCell)
+            .join(","),
+        );
+      });
+    }
+
+    const blob = new Blob([`\uFEFF${lines.join("\r\n")}`], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `schedule-${weekStart || "week"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const scheduleRowsForDisplay = useMemo(() => {
     let rows = weekDisplayRows ?? [];
@@ -198,7 +314,7 @@ export default function ScheduleClient({
     if (q) {
       return rows.filter((r) => {
         const name = (r.driver?.name ?? "").toLowerCase();
-        const division = (r.driver?.division ?? "").toLowerCase();
+        const division = (r.division ?? "").toLowerCase();
         const unit = String(r.unit?.unit ?? "").toLowerCase();
         return name.includes(q) || division.includes(q) || unit.includes(q);
       });
@@ -238,7 +354,8 @@ export default function ScheduleClient({
           inUseUnitId: r.inUseUnitId ?? null,
           scheduleAssignmentId: r.scheduleAssignmentId ?? null,
           label: `${r.driver?.name ?? "Driver"} · ${r.unit?.unit ?? "Unit"}`,
-          division: r.driver?.division ?? "",
+          division: r.division ?? "",
+          division2: r.division2 ?? "",
         })),
     [weekDisplayRows],
   );
@@ -824,9 +941,13 @@ export default function ScheduleClient({
     await refreshLoads();
   }
 
+  const rowsForSchedule = printingWeek
+    ? (weekDisplayRows ?? [])
+    : scheduleRowsForDisplay;
+
   return (
-    <div className="flex h-full min-h-0 w-full max-w-full flex-col overflow-hidden">
-      <div className="shrink-0 py-6 text-center text-3xl font-bold text-white">
+    <div className="schedule-page flex h-full min-h-0 w-full max-w-full flex-col overflow-hidden print:h-auto print:overflow-visible">
+      <div className="shrink-0 py-6 text-center text-3xl font-bold text-white print:hidden">
         <h2>Weekly Schedule</h2>
         {showViewOnly ? (
           <p className="mt-2 text-sm font-normal text-amber-200/90">
@@ -842,7 +963,7 @@ export default function ScheduleClient({
         onCreate={handleCreateWeek}
       />
 
-      <div className="mb-4 flex w-full min-w-0 shrink-0 flex-wrap items-center gap-3 px-4 text-white">
+      <div className="mb-4 flex w-full min-w-0 shrink-0 flex-wrap items-center gap-3 px-4 text-white print:hidden">
         <label className="flex items-center gap-2 text-sm font-medium">
           <span className="text-white/80">Active week</span>
           <select
@@ -1144,6 +1265,8 @@ export default function ScheduleClient({
           open
           onClose={() => setOpenPanel(null)}
           assigned={assigned}
+          trailers={initialTrailers}
+          refresh={refreshAssigned}
         />
       )}
       {openPanel === "loadsheets" && (
@@ -1170,7 +1293,7 @@ export default function ScheduleClient({
         />
       )}
 
-      <div className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-full -translate-x-1/2 flex-wrap justify-center bg-none">
+      <div className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-full -translate-x-1/2 flex-wrap justify-center bg-none print:hidden">
         <BtnWhite
           text="Loadsheets"
           Icon={FaList}
@@ -1219,9 +1342,9 @@ export default function ScheduleClient({
           onClick={() => togglePanel("assigned")}
         />
       </div>
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex h-full min-h-0 flex-1 flex-col px-4 pb-24">
-          <div className="flex shrink-0 flex-row flex-wrap gap-2 pt-2">
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden print:h-auto print:overflow-visible">
+        <div className="flex h-full min-h-0 flex-1 flex-col px-4 pb-24 print:h-auto print:overflow-visible print:pb-0">
+          <div className="flex shrink-0 flex-row flex-wrap gap-2 pt-2 print:hidden">
             <input
               type="search"
               value={searchSchedule}
@@ -1239,9 +1362,23 @@ export default function ScheduleClient({
               <option value="division">Division</option>
               <option value="unit">Unit</option>
             </select>
+            <button
+              type="button"
+              onClick={exportWeekCsv}
+              className="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-green-950"
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => setPrintingWeek(true)}
+              className="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-green-950"
+            >
+              Export PDF
+            </button>
           </div>
-          <div className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-4">
-            {scheduleRowsForDisplay.map((row) => (
+          <div className="schedule-scroll mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-4 print:h-auto print:overflow-visible">
+            {rowsForSchedule.map((row) => (
               <ScheduleRow
                 key={row.scheduleAssignmentId ?? row.id}
                 assignment={row}
@@ -1252,17 +1389,21 @@ export default function ScheduleClient({
                 assignableUnits={assignableUnits}
                 loadSlots={loadSlots}
                 loadSheets={loadSheets}
-                readOnly={readOnly}
-                onDelete={canEdit ? rowActionHandler(row) : undefined}
+                readOnly={readOnly || printingWeek}
+                onDelete={
+                  canEdit && !printingWeek ? rowActionHandler(row) : undefined
+                }
                 deleteLabel={rowActionLabel(row)}
                 onSecondaryAction={
-                  canEdit ? rowSecondaryHandler(row) : undefined
+                  canEdit && !printingWeek
+                    ? rowSecondaryHandler(row)
+                    : undefined
                 }
                 secondaryLabel={rowSecondaryLabel(row)}
                 onLoadsUpdated={refreshLoads}
                 onLoadPatched={mergeScheduleLoad}
                 onLoadSheetsUpdated={refreshLoadSheets}
-                motiveMilesByUnit={motiveMilesByUnit}
+                weekMilesByUnit={weekMilesByUnit}
               />
             ))}
           </div>

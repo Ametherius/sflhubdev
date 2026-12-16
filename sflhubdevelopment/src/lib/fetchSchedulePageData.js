@@ -3,7 +3,7 @@ import { resolveDefaultScheduleWeekId } from "@/lib/weekDates";
 const WEEK_SELECT = "id, week_start_date, created_at";
 
 const ASSIGN_SELECT =
-  "id, driverid, unitid, driver: driverid (id, name, phone, user, pass, pin, division), unit: unitid (id, unit, petro, petroPIN, ufa, ufaPIN)";
+  "id, driverid, unitid, trailer, division, division2, driver: driverid (id, name, phone, user, pass, pin), unit: unitid (id, unit, petro, petroPIN, ufa, ufaPIN)";
 
 const ASSIGNMENT_SELECT =
   "id, week_id, in_use_unit_id, week_only, driverid, unitid, driver_name, driver_phone, driver_user, driver_pass, driver_pin, driver_division, unit_label, unit_petro, unit_petro_pin, unit_ufa, unit_ufa_pin";

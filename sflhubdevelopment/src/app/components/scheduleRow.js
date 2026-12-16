@@ -7,10 +7,7 @@ import { addDays, parseISODateLocal } from "@/lib/weekDates";
 import { formatLoadTotalCad } from "@/lib/loadTotal";
 import { formatWeekRevenuePerKm } from "@/lib/revenuePerKm";
 import { sumWeekUnitRevenue } from "@/lib/weekUnitRevenue";
-import {
-  formatWeekMiles,
-  normalizeUnitNumber,
-} from "@/lib/motiveWeekMiles";
+import { formatWeekMiles, normalizeUnitNumber } from "@/lib/motiveWeekMiles";
 
 function formatWeekBanner(weekStartISO) {
   if (!weekStartISO) return null;
@@ -50,7 +47,7 @@ export default function ScheduleRow({
   onLoadsUpdated,
   onLoadPatched,
   onLoadSheetsUpdated,
-  motiveMilesByUnit = {},
+  weekMilesByUnit = {},
 }) {
   const driver = assignment?.driver;
   const unit = assignment?.unit;
@@ -61,18 +58,18 @@ export default function ScheduleRow({
     useMemo(() => {
       const revenue = sumWeekUnitRevenue(loads);
       const unitKey = normalizeUnitNumber(unit?.unit);
-      const motiveMiles = unitKey ? motiveMilesByUnit[unitKey] : null;
+      const weekMiles = unitKey ? weekMilesByUnit[unitKey] : null;
       return {
         weekTotalDisplay: formatLoadTotalCad(String(revenue)) || "$0.00",
-        weekRevenuePerKmDisplay: formatWeekRevenuePerKm(revenue, motiveMiles),
-        weekMilesDisplay: formatWeekMiles(motiveMiles),
+        weekRevenuePerKmDisplay: formatWeekRevenuePerKm(revenue, weekMiles),
+        weekMilesDisplay: formatWeekMiles(weekMiles),
       };
-    }, [loads, unit?.unit, motiveMilesByUnit]);
+    }, [loads, unit?.unit, weekMilesByUnit]);
 
   if (!driver || !unit) return null;
 
   return (
-    <article className="mb-10 w-full min-w-0 max-w-full">
+    <article className="mb-10 w-full min-w-0 max-w-full break-inside-avoid">
       {banner ? (
         <p className="mb-2 text-sm font-semibold tracking-wide text-white/90">
           {banner}
@@ -87,7 +84,9 @@ export default function ScheduleRow({
             pin={driver.pin}
             user={driver.user}
             pass={driver.pass}
-            division={driver.division}
+            division={assignment?.division}
+            division2={assignment?.division2}
+            trailer={assignment?.trailer}
             unit={unit.unit}
             petro={unit.petro}
             petroPIN={unit.petroPIN}

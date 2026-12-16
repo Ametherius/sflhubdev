@@ -5,7 +5,13 @@ import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
 import AssignedMenu from "./assignedMenu";
 
-export default function AssignedUnitsPanel({ open, onClose, assigned }) {
+export default function AssignedUnitsPanel({
+  open,
+  onClose,
+  assigned,
+  trailers,
+  refresh,
+}) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -44,7 +50,11 @@ export default function AssignedUnitsPanel({ open, onClose, assigned }) {
         >
           <FaTimes />
         </button>
-        <AssignedMenu assigned={assigned} />
+        <AssignedMenu
+          assigned={assigned}
+          trailers={trailers}
+          refreshAssigned={refresh}
+        />
       </div>
     </div>,
     document.body,

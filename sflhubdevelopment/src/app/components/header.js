@@ -18,7 +18,7 @@ export default function Header() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   return (
-    <div className="bg-gray-800 w-full">
+    <div className="bg-gray-800 w-full print:hidden">
       <HeaderTitle onOpenProfile={() => setIsProfileOpen(true)} />
       <Navbar />
       <ProfileSettingsModal

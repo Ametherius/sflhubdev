@@ -19,6 +19,40 @@ body {
   box-sizing: border-box;
 }
 
+@media print {
+  @page {
+    size: 32in 11in;
+    margin: 0.4in;
+  }
+
+  html,
+  body,
+  body .h-full,
+  body .min-h-0,
+  body .overflow-hidden,
+  body .overflow-y-auto,
+  body .overflow-x-auto,
+  body .overflow-x-hidden {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .schedule-page .fixed {
+    display: none !important;
+  }
+
+  .schedule-page article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
 .leaflet-tooltip.unit-label {
   background-color: black;
   border: none;

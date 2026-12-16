@@ -25,7 +25,10 @@ export function divisionSortRank(division) {
   if (/canadian/.test(n) && /grain/.test(n)) return 0;
   if (n.includes("tanker")) return 1;
   if (n.includes("chicken")) return 2;
-  if ((/\bus\b|u\.s\.|united states/.test(n) || n.startsWith("us ")) && /grain/.test(n)) {
+  if (
+    (/\bus\b|u\.s\.|united states/.test(n) || n.startsWith("us ")) &&
+    /grain/.test(n)
+  ) {
     return 3;
   }
   if (n.includes("cattle")) return 4;
@@ -34,7 +37,7 @@ export function divisionSortRank(division) {
 }
 
 export function compareAssignedRows(a, b) {
-  const divCmp = divisionSortRank(a.driver?.division) - divisionSortRank(b.driver?.division);
+  const divCmp = divisionSortRank(a.division) - divisionSortRank(b.division);
   if (divCmp !== 0) return divCmp;
 
   const unitA = a.unit?.unit;

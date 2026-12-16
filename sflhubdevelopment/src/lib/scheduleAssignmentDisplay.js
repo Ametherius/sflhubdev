@@ -22,15 +22,14 @@ export function assignmentFromSnapshot(row, { liveIds = null } = {}) {
       user: row.driver_user ?? "",
       pass: row.driver_pass ?? "",
       pin: row.driver_pin ?? "",
-      division: row.driver_division ?? "",
-    },
-    unit: {
-      id: row.unitid,
-      unit: row.unit_label ?? "",
-      petro: row.unit_petro ?? "",
-      petroPIN: row.unit_petro_pin ?? "",
-      ufa: row.unit_ufa ?? "",
-      ufaPIN: row.unit_ufa_pin ?? "",
+      unit: {
+        id: row.unitid,
+        unit: row.unit_label ?? "",
+        petro: row.unit_petro ?? "",
+        petroPIN: row.unit_petro_pin ?? "",
+        ufa: row.unit_ufa ?? "",
+        ufaPIN: row.unit_ufa_pin ?? "",
+      },
     },
   };
 }
@@ -46,6 +45,9 @@ export function assignmentFromLive(inUseRow, scheduleAssignmentId = null) {
     isArchived: false,
     driver: inUseRow.driver,
     unit: inUseRow.unit,
+    trailer: inUseRow.trailer ?? "",
+    division: inUseRow.division ?? "",
+    division2: inUseRow.division2 ?? "",
   };
 }
 

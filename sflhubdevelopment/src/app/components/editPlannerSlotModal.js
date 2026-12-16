@@ -49,11 +49,16 @@ export default function EditPlannerSlotModal({
   const [sheet, setSheet] = useState("");
   const [unit, setUnit] = useState("");
 
-  const divisionUnits = (assigned ?? []).filter((u) =>
-    String(u.driver?.division ?? "")
-      .trim()
-      .toLowerCase()
-      .includes(String(division).trim().toLowerCase()),
+  const divisionUnits = (assigned ?? []).filter(
+    (u) =>
+      String(u?.division ?? "")
+        .trim()
+        .toLowerCase()
+        .includes(String(division).trim().toLowerCase()) ||
+      String(u?.division2 ?? "")
+        .trim()
+        .toLowerCase()
+        .includes(String(division).trim().toLowerCase()),
   );
 
   const selectedAssignment = (weekRows ?? []).find(
@@ -102,6 +107,12 @@ export default function EditPlannerSlotModal({
   }
 
   if (!open || !slot) return null;
+
+  const thisWeek = String(weekStartISO ?? "").slice(0, 10);
+  const weekSheets = (loadsheets ?? []).filter((s) => {
+    const sheetWeek = String(s.week_start ?? "").slice(0, 10);
+    return thisWeek !== "" && sheetWeek === thisWeek;
+  });
 
   const inputClass =
     "mt-1 w-full rounded-lg border border-green-950/25 bg-white px-3 py-2 text-sm text-green-950 outline-none focus:border-green-950/50 disabled:cursor-not-allowed disabled:bg-green-950/5";
@@ -185,10 +196,10 @@ export default function EditPlannerSlotModal({
           </fieldset>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex gap-4">
+        <form onSubmit={handleSubmit} className="flex gap-2">
           <div className="flex flex-col w-1/2">
             <SearchableSelect
-              options={loadsheets ?? []}
+              options={weekSheets}
               placeholder="Search Loadsheets..."
               emptyMessage="No matches found"
               value={sheet}
@@ -286,8 +297,9 @@ export default function EditPlannerSlotModal({
                 const [first, last] = u.driver?.name.split(" ");
                 const name = `${first} ${last.slice(0, 1)}`;
                 const unit = String(u.unit?.unit);
-                const division = String(u.driver?.division);
-                return `${name} - ${unit} (${division})`;
+                const division = String(u.division);
+                const division2 = String(u.division2);
+                return `${name} - ${unit} (${division}/${division2})`;
               }}
             />
             <label className="block gap-2 text-sm">

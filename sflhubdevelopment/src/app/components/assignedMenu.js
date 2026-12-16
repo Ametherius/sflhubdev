@@ -1,7 +1,13 @@
 import { useState } from "react";
 import AssignedCard from "./assignedCard";
+import ButtonDark from "./buttonDark";
+import { FaTrailer } from "react-icons/fa";
+import TrailersModal from "./TrailersModal";
+import DivisionsModal from "./DivisionsModal";
 
-export default function AssignedMenu({ assigned }) {
+export default function AssignedMenu({ assigned, trailers, refreshAssigned }) {
+  const [openModal, setOpenModal] = useState(null);
+  const [selectedUnit, setSelectedUnit] = useState(null);
   const sortAssigned = [...assigned].sort((a, b) => {
     const unitA = a.unit?.unit;
     const unitB = b.unit?.unit;
@@ -17,6 +23,16 @@ export default function AssignedMenu({ assigned }) {
   const assignedUnits = sortAssigned.filter((u) => {
     return u.driver?.name?.toLowerCase().includes(value.toLowerCase());
   });
+
+  function openTrailerModal(id) {
+    setOpenModal("trailers");
+    setSelectedUnit(id);
+  }
+
+  function openDivisionModal(id) {
+    setOpenModal("divisions");
+    setSelectedUnit(id);
+  }
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white">
@@ -51,13 +67,40 @@ export default function AssignedMenu({ assigned }) {
                 pin={driver.pin}
                 user={driver.user}
                 pass={driver.pass}
-                division={driver.division}
+                division={a.division}
+                division2={a.division2}
+                trailer={a.trailer}
                 unit={unit.unit}
                 petro={unit.petro}
                 petroPIN={unit.petroPIN}
                 ufa={unit.ufa}
                 ufaPIN={unit.ufaPIN}
               />
+              <div className="flex flex-1 justify-center p-4">
+                <ButtonDark
+                  text="Edit Trailer"
+                  onClick={() => openTrailerModal(a)}
+                />
+                <ButtonDark
+                  text="Edit Divisions"
+                  onClick={() => openDivisionModal(a)}
+                />
+              </div>
+              {openModal === "trailers" && (
+                <TrailersModal
+                  trailers={trailers}
+                  selectedUnit={selectedUnit}
+                  refreshAssigned={refreshAssigned}
+                  onClose={() => setOpenModal(null)}
+                />
+              )}
+              {openModal === "divisions" && (
+                <DivisionsModal
+                  selectedUnit={selectedUnit}
+                  refreshAssigned={refreshAssigned}
+                  onClose={() => setOpenModal(null)}
+                />
+              )}
             </div>
           );
         })}

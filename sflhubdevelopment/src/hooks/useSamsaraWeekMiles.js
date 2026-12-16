@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export function useMotiveWeekMiles(weekStartISO) {
+export function useSamsaraWeekMiles(weekStartISO) {
   const [milesByUnit, setMilesByUnit] = useState({});
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export function useMotiveWeekMiles(weekStartISO) {
     async function load() {
       try {
         const res = await fetch(
-          `/api/motive/week-miles?weekStart=${encodeURIComponent(weekStart)}`,
+          `/api/samsara/week-miles?weekStart=${encodeURIComponent(weekStart)}`,
         );
         if (!res.ok) {
           if (!cancelled) setMilesByUnit({});

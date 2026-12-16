@@ -232,15 +232,8 @@ function normalizeDriverDivision(division) {
     .replace(/\s+/g, " ");
 }
 
-/** Multi-assign lists only drivers whose division matches the sheet category. */
-export function driverDivisionMatchesLoadCategory(
-  loadCategory,
-  driverDivision,
-) {
-  const cat = loadCategoryFromStorage(loadCategory);
-  if (cat === "generic") return true;
-
-  const n = normalizeDriverDivision(driverDivision);
+function divisionMatchesCategory(cat, division) {
+  const n = normalizeDriverDivision(division);
   if (!n) return false;
 
   switch (cat) {
@@ -277,6 +270,13 @@ export function driverDivisionMatchesLoadCategory(
     default:
       return true;
   }
+}
+
+/** A unit matches when its in-use primary or secondary division matches the sheet. */
+export function driverDivisionMatchesLoadCategory(loadCategory, ...divisions) {
+  const cat = loadCategoryFromStorage(loadCategory);
+  if (cat === "generic") return true;
+  return divisions.some((division) => divisionMatchesCategory(cat, division));
 }
 
 export function calcOptionsFromSheet(sheet) {

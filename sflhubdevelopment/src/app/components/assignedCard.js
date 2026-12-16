@@ -8,6 +8,8 @@ export default function AssignedCard({
   pin,
   phone,
   division,
+  division2,
+  trailer,
   unit,
   petro,
   petroPIN,
@@ -21,7 +23,7 @@ export default function AssignedCard({
   weekTotalDisplay = "",
   /** CAD revenue per km for the week (embedded schedule rows). */
   weekRevenuePerKmDisplay = "",
-  /** Motive odometer week miles for this unit number. */
+  /** Samsara distance for this unit number during the schedule week. */
   weekMilesDisplay = "",
   /** When true, sits flush inside ScheduleRow (no outer margin / full-height column). */
   embedded = false,
@@ -38,18 +40,22 @@ export default function AssignedCard({
 
   return (
     <div className={shell}>
-      <div className="grid grid-cols-2 border-b-2 border-green-950">
+      <div className="grid grid-cols-3 border-b-2 border-green-950">
         <div className="flex text-xl font-bold text-green-950">
           <h1>
             {first} {last.slice(0, 1)}.
           </h1>
         </div>
+        <div className="flex justify-center text-xl font-bold text-green-950">
+          <h1>{trailer}</h1>
+        </div>
         <div className="flex justify-end text-xl font-bold text-green-950">
           <h1>Unit: {unit}</h1>
         </div>
       </div>
-      <div className="flex justify-center py-2 text-green-950">
-        <p>{division}</p>
+      <div className="flex justify-center py-2 gap-3 text-green-950">
+        <p className="border-r-2 border-green-950 px-4">{division}</p>
+        <p>{division2}</p>
       </div>
       {embedded ? (
         <>
