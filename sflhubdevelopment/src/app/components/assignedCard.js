@@ -7,6 +7,7 @@ export default function AssignedCard({
   pass,
   pin,
   phone,
+  oldDivision,
   division,
   division2,
   trailer,
@@ -56,6 +57,7 @@ export default function AssignedCard({
       <div className="flex justify-center py-2 gap-3 text-green-950">
         <p className="border-r-2 border-green-950 px-4">{division}</p>
         <p>{division2}</p>
+        <p>{oldDivision}</p>
       </div>
       {embedded ? (
         <>

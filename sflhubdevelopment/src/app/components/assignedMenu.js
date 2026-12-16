@@ -67,6 +67,7 @@ export default function AssignedMenu({ assigned, trailers, refreshAssigned }) {
                 pin={driver.pin}
                 user={driver.user}
                 pass={driver.pass}
+                oldDivision={driver.division}
                 division={a.division}
                 division2={a.division2}
                 trailer={a.trailer}

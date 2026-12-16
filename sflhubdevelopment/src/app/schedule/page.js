@@ -13,7 +13,12 @@ export default async function Schedule() {
   const trailerNumbers = allTrailers
     .filter((t) => {
       const num = String(t.name ?? "").split(" ")[0];
-      return num.startsWith("CL") || num.startsWith("H") || num.startsWith("T");
+      return (
+        num.startsWith("CL") ||
+        num.startsWith("H") ||
+        num.startsWith("T") ||
+        num.startsWith("GT")
+      );
     })
     .map((t) => t.name.split(" ")[0]);
 

@@ -84,6 +84,7 @@ export default function ScheduleRow({
             pin={driver.pin}
             user={driver.user}
             pass={driver.pass}
+            oldDivision={driver.division}
             division={assignment?.division}
             division2={assignment?.division2}
             trailer={assignment?.trailer}
