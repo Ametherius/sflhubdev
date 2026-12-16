@@ -55,8 +55,10 @@ export default function AssignedCard({
         </div>
       </div>
       <div className="flex justify-center py-2 gap-3 text-green-950">
-        <p className="border-r-2 border-green-950 px-4">{division}</p>
-        <p>{division2}</p>
+        <p className="border-r-2 border-green-950 w-1/2 px-4 text-center">
+          {division}
+        </p>
+        <p className="w-1/2 text-center">{division2}</p>
         <p>{oldDivision}</p>
       </div>
       {embedded ? (
