@@ -41,24 +41,24 @@ export default function AssignedCard({
 
   return (
     <div className={shell}>
-      <div className="grid grid-cols-3 border-b-2 border-green-950">
-        <div className="flex text-xl font-bold text-green-950">
+      <div className="flex flex-1 border-b-2 border-green-950">
+        <div className="flex text-xl w-1/3 font-bold text-green-950">
           <h1>
             {first} {last.slice(0, 1)}.
           </h1>
         </div>
-        <div className="flex justify-center text-xl font-bold text-green-950">
-          <h1>{trailer}</h1>
-        </div>
-        <div className="flex justify-end text-xl font-bold text-green-950">
+        <div className="flex justify-center w-1/3 text-xl font-bold text-green-950">
           <h1>Unit: {unit}</h1>
+        </div>
+        <div className="flex justify-center text-xl w-1/3 font-bold text-white text-center bg-green-950">
+          <h1>{trailer}</h1>
         </div>
       </div>
       <div className="flex justify-center py-2 gap-3 text-green-950">
-        <p className="border-r-2 border-green-950 w-1/2 px-4 text-center">
+        <p className="border-r-2 border-green-950 font-bold text-sm w-1/2 px-4 text-center">
           {division}
         </p>
-        <p className="w-1/2 text-center">{division2}</p>
+        <p className="w-1/2 text-center font-bold text-sm">{division2}</p>
         <p>{oldDivision}</p>
       </div>
       {embedded ? (

@@ -257,10 +257,15 @@ export default function SamsaraClient({
       </DispatchModal>
       <div className="flex min-h-0 w-90 shrink-0 flex-col overflow-y-auto overflow-x-hidden bg-white p-2">
         {units.map((u) => {
+          const parts = (u.driver ?? "").trim().split(/\s+/).filter(Boolean);
+          const first = parts[0] ?? "";
+          const last =
+            parts.length > 1 ? parts[parts.length - 1].slice(0, 1) : "";
           return (
             <SamsaraUnit
               key={u.id}
-              driver={u.driver}
+              first={first}
+              last={last}
               speed={u.speed}
               unit={u.unit}
               location={u.location}
@@ -289,6 +294,10 @@ export default function SamsaraClient({
             <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
             {units.map(({ driver, unit, lat, lon }) => {
               if (driver === null || !lat || !lon) return;
+              const parts = (driver ?? "").trim().split(/\s+/).filter(Boolean);
+              const first = parts[0] ?? "";
+              const last =
+                parts.length > 1 ? parts[parts.length - 1].slice(0, 1) : "";
               return (
                 <CircleMarker
                   key={unit}
@@ -302,7 +311,10 @@ export default function SamsaraClient({
                     offset={[0, -8]}
                     className="unit-label"
                   >
-                    <span className="mr-2">{driver}</span> {unit}
+                    <span className="mr-2">
+                      {first} {last ? `${last}.` : ""}
+                    </span>{" "}
+                    {unit}
                   </Tooltip>
                 </CircleMarker>
               );
